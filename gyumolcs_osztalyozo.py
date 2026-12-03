@@ -56,3 +56,46 @@ def categorize(label):
         return "melon"
     else:
         return None
+        
+from collections import defaultdict
+
+MAX_IMAGES = 100
+IMG_SIZE = (100, 100)
+
+fruit_images = defaultdict(list)
+
+label_names = remote_dataset.features["label"].names
+
+shuffled_dataset = remote_dataset.shuffle(
+    seed=42,
+    buffer_size=5000
+)
+
+for item in shuffled_dataset:
+
+    original_label = label_names[item["label"]]
+
+    fruit = categorize(original_label)
+
+    if fruit is None:
+        continue
+
+    if len(fruit_images[fruit]) >= MAX_IMAGES:
+        continue
+
+    image = item["image"].convert("RGB")
+    image = image.resize(IMG_SIZE)
+
+    fruit_images[fruit].append(np.array(image))
+
+    if sum(len(images) for images in fruit_images.values()) % 50 == 0:
+        print("Feldolgozott képek:", sum(len(images) for images in fruit_images.values()))
+
+    if len(fruit_images) == 18 and all(
+        len(fruit_images[name]) >= MAX_IMAGES
+        for name in fruit_images
+    ):
+        break
+
+for fruit, images in fruit_images.items():
+    print(fruit, len(images))

@@ -147,3 +147,17 @@ model_A = models.Sequential([
 ])
 
 model_A.summary()
+
+model_A.compile(
+    optimizer="adam",
+    loss="sparse_categorical_crossentropy",
+    metrics=["accuracy"]
+)
+
+history = model_A.fit(
+    X_train,
+    y_train,
+    validation_split=0.2,
+    epochs=10,
+    batch_size=32
+)

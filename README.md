@@ -30,3 +30,6 @@ Azon felül a következő csomagok szükségesek:
 
 A Fruits-360 adathalmaz lett felhasználva.
 https://huggingface.co/datasets/PedroSampaio/fruits-360
+
+Colab-on elérhető program:
+https://colab.research.google.com/drive/1zTf8O3LxnY6Zd-fDU4fuZ9WlJjT9vpPj?usp=sharing

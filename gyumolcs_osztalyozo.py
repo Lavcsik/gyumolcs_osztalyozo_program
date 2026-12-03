@@ -6,6 +6,8 @@ from datasets import load_dataset
 import numpy as np
 from collections import defaultdict
 from PIL import Image
+from sklearn.model_selection import train_test_split
+
 
 remote_dataset = load_dataset(
     "PedroSampaio/fruits-360",
@@ -99,3 +101,27 @@ for item in shuffled_dataset:
 
 for fruit, images in fruit_images.items():
     print(fruit, len(images))
+
+fruit_names = sorted(fruit_images.keys())
+
+X = np.concatenate([
+    np.array(fruit_images[fruit])
+    for fruit in fruit_names
+])
+
+y = np.concatenate([
+    np.full(len(fruit_images[fruit]), i)
+    for i, fruit in enumerate(fruit_names)
+])
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X,
+    y,
+    test_size=0.2,
+    random_state=42,
+    stratify=y
+)
+
+print("Tanítóképek:", len(X_train))
+print("Tesztképek:", len(X_test))
+print("Gyümölcskategóriák:", fruit_names)

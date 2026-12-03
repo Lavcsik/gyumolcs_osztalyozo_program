@@ -7,7 +7,10 @@ import numpy as np
 from collections import defaultdict
 from PIL import Image
 from sklearn.model_selection import train_test_split
-
+import tensorflow as tf
+from tensorflow.keras import layers, models
+from tensorflow.keras.applications import MobileNetV2
+from tensorflow.keras.applications.mobilenet_v2 import preprocess_input
 
 remote_dataset = load_dataset(
     "PedroSampaio/fruits-360",
@@ -125,3 +128,22 @@ X_train, X_test, y_train, y_test = train_test_split(
 print("Tanítóképek:", len(X_train))
 print("Tesztképek:", len(X_test))
 print("Gyümölcskategóriák:", fruit_names)
+
+base_model = MobileNetV2(
+    weights="imagenet",
+    include_top=False,
+    input_shape=(100, 100, 3)
+)
+
+base_model.trainable = False
+
+model_A = models.Sequential([
+    layers.Input(shape=(100, 100, 3)),
+    layers.Lambda(preprocess_input),
+    base_model,
+    layers.GlobalAveragePooling2D(),
+    layers.Dropout(0.2),
+    layers.Dense(len(fruit_names), activation="softmax")
+])
+
+model_A.summary()

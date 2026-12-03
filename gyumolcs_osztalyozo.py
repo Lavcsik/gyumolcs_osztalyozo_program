@@ -11,6 +11,8 @@ import tensorflow as tf
 from tensorflow.keras import layers, models
 from tensorflow.keras.applications import MobileNetV2
 from tensorflow.keras.applications.mobilenet_v2 import preprocess_input
+from google.colab import files
+from IPython.display import display
 
 remote_dataset = load_dataset(
     "PedroSampaio/fruits-360",
@@ -165,3 +167,83 @@ history = model_A.fit(
 loss, accuracy = model_A.evaluate(X_test, y_test)
 
 print("Tesztelési pontosság:", accuracy * 100, "%")
+
+uploaded = files.upload()
+
+fruit_emojis = {
+    "apple": "🍎",
+    "green_apple": "🍏",
+    "banana": "🍌",
+    "orange": "🍊",
+    "lemon": "🍋",
+    "lime": "🍋",
+    "strawberry": "🍓",
+    "grapes": "🍇",
+    "watermelon": "🍉",
+    "mango": "🥭",
+    "peach": "🍑",
+    "cherries": "🍒",
+    "pear": "🍐",
+    "kiwi": "🥝",
+    "coconut": "🥥",
+    "blueberries": "🫐",
+    "melon": "🍈",
+    "pineapple": "🍍"
+}
+
+for filename in uploaded.keys():
+
+    image = Image.open(filename).convert("RGB")
+
+    display(image)
+
+    image = image.resize((100, 100))
+
+    image_array = np.array(image)
+    image_array = np.expand_dims(image_array, axis=0)
+
+    predictions = model_A.predict(image_array, verbose=0)[0]
+
+    ranked = np.argsort(predictions)[::-1]
+
+    class_names = list(fruit_names)
+
+    if len(class_names) != len(predictions):
+        raise ValueError("A kategóriák száma nem egyezik a modell kimenetével!")
+
+    predicted_index = int(ranked[0])
+
+    fruit = class_names[predicted_index]
+
+    confidence = float(predictions[predicted_index]) * 100
+
+    print("\nFelismerés:", fruit_emojis.get(fruit, "🍎"), fruit)
+    print("Bizonyossági érték:", round(confidence, 2), "%")
+
+    print("\nHasonló lehetőségek:")
+
+    similar = [
+        int(i)
+        for i in ranked[1:]
+        if predictions[predicted_index] - predictions[int(i)] <= 0.05
+    ]
+
+    for i in similar:
+        print(
+            class_names[i],
+            fruit_emojis.get(class_names[i], "🍎"),
+            round(float(predictions[i]) * 100, 2),
+            "%"
+        )
+
+    print("\nÖsszes kategória, csökkenő sorrendben:")
+
+    for i in ranked:
+        i = int(i)
+
+        print(
+            fruit_emojis.get(class_names[i], "🍎"),
+            class_names[i],
+            round(float(predictions[i]) * 100, 2),
+            "%"
+        )

@@ -161,3 +161,7 @@ history = model_A.fit(
     epochs=10,
     batch_size=32
 )
+
+loss, accuracy = model_A.evaluate(X_test, y_test)
+
+print("Tesztelési pontosság:", accuracy * 100, "%")
